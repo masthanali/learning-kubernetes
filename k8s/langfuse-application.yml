@@ -1,0 +1,107 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: langfuse
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://langfuse.github.io/langfuse-k8s
+    chart: langfuse
+    targetRevision: 2.3.0
+    helm:
+      releaseName: langfuse
+      values: |
+        langfuse:
+          replicas: 1
+          nextauth:
+            url: http://localhost:3000
+            secret:
+              secretKeyRef:
+                name: langfuse-credentials
+                key: nextauth-secret
+          salt:
+            secretKeyRef:
+              name: langfuse-credentials
+              key: salt
+          encryptionKey:
+            secretKeyRef:
+              name: langfuse-credentials
+              key: encryption-key
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+        postgresql:
+          deploy: false
+          host: postgres.myapps.svc.cluster.local
+          port: 5432
+          auth:
+            username: app_user
+            database: appdb
+            existingSecret: postgres-credentials
+            secretKeys:
+              userPasswordKey: password
+        redis:
+          deploy: false
+          host: redis.myapps.svc.cluster.local
+          port: 6379
+          auth:
+            enabled: false
+            username: null
+            password: null
+        clickhouse:
+          deploy: true
+          auth:
+            existingSecret: langfuse-credentials
+            existingSecretKey: clickhouse-password
+          cluster:
+            replicas: 1
+            storage:
+              size: 5Gi
+            resources:
+              requests:
+                cpu: 500m
+                memory: 1Gi
+              limits:
+                cpu: "1"
+                memory: 2Gi
+          keeper:
+            replicas: 1
+            storage:
+              size: 1Gi
+            resources:
+              requests:
+                cpu: 100m
+                memory: 128Mi
+              limits:
+                memory: 256Mi
+        s3:
+          deploy: true
+          auth:
+            existingSecret: langfuse-credentials
+            rootUserSecretKey: s3-user
+            rootPasswordSecretKey: s3-password
+          allInOne:
+            data:
+              size: 5Gi
+            s3:
+              existingConfigSecret: langfuse-credentials
+            resources:
+              requests:
+                cpu: 250m
+                memory: 512Mi
+              limits:
+                cpu: 500m
+                memory: 1Gi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: myapps
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true

@@ -30,3 +30,11 @@ http://localhost:15672/
 user name: app_user
 password: 9j-7uG8mcd_qtIKc-OADWij5zn4IewqdV9TB-X4HRKA
 
+
+Mongodb
+kubectl port-forward --address 127.0.0.1 -n myapps service/mongodb 27017:27017
+
+mongosh --host 127.0.0.1 --port 27017 --username admin --password --authenticationDatabase admin appdb
+
+connection GetString
+mongodb://admin:fdUc88bV0MtRKdcVXIN8dhA0ajf-3JG0MmMEhznqMlo@localhost:27017/appdb?authSource=admin
