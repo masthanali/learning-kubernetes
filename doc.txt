@@ -1,0 +1,23 @@
+Argocd
+kubectl port-forward svc/argocd-server -n argocd 8080:443 --address 0.0.0.0 &
+psw: [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('YkdQMlhjTUV5d1E3NThqWQ=='))
+
+https://localhost:8080/
+username: admin
+password: bGP2XcMEywQ758jY
+
+
+
+Grafana
+port forward
+kubectl port-forward -n myapps service/grafana 3000:3000
+
+http://localhost:3000/
+user name : admin
+password: ozhJgGbbySRWZkkTqEcDQmOjmE_RRkzLnwcHS_TWdBc
+
+
+PostgreSQL
+port forward
+kubectl port-forward --address 127.0.0.1 -n myapps service/postgres 15432:5432
+psql -h 127.0.0.1 -p 15432 -U app_user -d appdb
