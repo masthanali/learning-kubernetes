@@ -21,3 +21,12 @@ PostgreSQL
 port forward
 kubectl port-forward --address 127.0.0.1 -n myapps service/postgres 15432:5432
 psql -h 127.0.0.1 -p 15432 -U app_user -d appdb
+
+rabbitmq
+port forward
+kubectl port-forward --address 127.0.0.1 -n myapps service/rabbitmq 5672:5672 15672:15672
+
+http://localhost:15672/
+user name: app_user
+password: 9j-7uG8mcd_qtIKc-OADWij5zn4IewqdV9TB-X4HRKA
+
